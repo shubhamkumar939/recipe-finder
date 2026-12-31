@@ -1,13 +1,16 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import RecipeCard from "../components/RecipeCard";
+import useLoading from "../hooks/useLoading";
 
 function Home() {
   const [recipes, setRecipes] = useState([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+
   const [errorMsg, setErrorMsg] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+
+  const { loading, startLoading, stopLoading } = useLoading();
 
   function handelSearch(e) {
     e.stopPropagation();
@@ -15,13 +18,12 @@ function Home() {
     let form = new FormData(e.target);
     let query = form.get("query").trim();
     setSearchQuery(query);
-    // if (query) {
+
     fetchReciepes(0, query);
-    // }
   }
 
   async function fetchReciepes(skipCount = 0, query) {
-    setLoading(true);
+    startLoading();
     try {
       let url = `https://dummyjson.com/recipes?limit=6&skip=${skipCount}`;
 
@@ -38,7 +40,8 @@ function Home() {
       setErrorMsg("Please try again later.");
       console.log(error);
     }
-    setLoading(false);
+
+    stopLoading();
   }
 
   useEffect(() => {
